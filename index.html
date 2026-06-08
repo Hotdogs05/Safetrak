@@ -1,0 +1,439 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Safety Navigation UI</title>
+    <link rel="stylesheet" href="style.css" />
+    <link rel="stylesheet" href="https://unpkg.com/leaflet/dist/leaflet.css" />`
+  </head>
+  <body>
+    <div class="app-shell">
+      <header class="status-bar">
+        <span id="statusTime">9:41 AM</span>
+        <span id="statusConnection">4G · —</span>
+      </header>
+
+      <section class="content">
+        <section class="page active" id="loginPage">
+          <section class="hero login-hero">
+            <div class="brand-mark">S</div>
+            <p class="hero-label">SAFETRAK</p>
+            <h1 class="hero-title">Sign in</h1>
+            <p class="location-subtitle">Secure your location and safety dashboard.</p>
+          </section>
+          <section class="card login-card">
+            <label class="field-label">
+              Email
+              <input id="signInEmail" class="text-input" type="email" placeholder="Email" />
+            </label>
+            <label class="field-label">
+              Phone
+              <input id="signInPhone" class="text-input" type="tel" placeholder="Phone" />
+            </label>
+            <label class="field-label">
+              Password
+              <input id="signInPassword" class="text-input" type="password" placeholder="Password" />
+            </label>
+            <div class="form-actions">
+              <button class="primary-btn" id="signInBtn">Sign in</button>
+            </div>
+          </section>
+        </section>
+
+        <section class="page" id="homePage">
+          <section class="hero">
+            <p id="homeGreetingLabel" class="hero-label">Good Morning</p>
+            <h1 id="homeHeroTitle" class="hero-title">Maria Santos</h1>
+            <div class="hero-pills">
+              <button id="dangerBtn" class="pill pill-danger">⚠ Demo Danger</button>
+              <button id="arrivalBtn" class="pill pill-success">✓ Demo Arrival</button>
+            </div>
+          </section>
+
+          <section class="card location-card">
+            <div class="location-header">
+              <div>
+                <div class="location-title-row">
+                  <div class="location-icon">
+                    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2C8.1 2 5 5.1 5 9c0 5.2 7 13 7 13s7-7.8 7-13c0-3.9-3.1-7-7-7zm0 9.5c-1.4 0-2.5-1.1-2.5-2.5S10.6 6.5 12 6.5s2.5 1.1 2.5 2.5S13.4 11.5 12 11.5z" fill="currentColor"/></svg>
+                  </div>
+                  <div>
+                    <p class="location-title">Current location</p>
+                    <p id="homeLocationSubtitle" class="location-subtitle">Location access required. Tap “Allow Location” to show your current position.</p>
+                  </div>
+                </div>
+              </div>
+              <div class="location-actions">
+                <button class="ghost-btn" id="requestLocationAccessBtn">Allow Location</button>
+                <button class="ghost-btn" id="viewMapBtn">View Map</button>
+              </div>
+            </div>
+
+            <p id="locationPermissionMessage" class="location-subtitle">No coordinates are shown until you allow location access.</p>
+
+            <div class="location-grid hidden" id="locationMetrics">
+              <div class="location-metric">
+                <span class="metric-label">Latitude</span>
+                <strong id="latValue" class="metric-value">—</strong>
+              </div>
+              <div class="location-metric">
+                <span class="metric-label">Longitude</span>
+                <strong id="lngValue" class="metric-value">—</strong>
+              </div>
+              <div class="location-metric">
+                <span class="metric-label">Accuracy</span>
+                <strong id="accuracyValue" class="metric-value">—</strong>
+              </div>
+              <div class="location-metric">
+                <span class="metric-label">Altitude</span>
+                <strong id="altitudeValue" class="metric-value">—</strong>
+              </div>
+            </div>
+          </section>
+
+          <section class="stats-row">
+            <article class="stat-card stat-safe">
+              <span class="stat-icon">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2L4 5v6c0 5.5 3.8 10.7 8 11 4.2-.3 8-5.5 8-11V5l-8-3zm1.8 8.1l-3.3 3.3a1 1 0 0 1-1.4 0l-1.7-1.7a1 1 0 0 1 1.4-1.4l1.0 1.0 2.6-2.6a1 1 0 0 1 1.4 1.4z" fill="currentColor"/></svg>
+              </span>
+              <strong>All Clear</strong>
+              <span class="stat-small">No active alerts</span>
+            </article>
+            <article class="stat-card">
+              <span class="stat-icon">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 7h12v10H6V7zm10 2H8v6h8V9zm1-4H7a1 1 0 0 0-1 1v14a1 1 0 0 0 1 1h10a1 1 0 0 0 1-1V6a1 1 0 0 0-1-1zm-6 2h2v2h-2V7z" fill="currentColor"/></svg>
+              </span>
+              <strong id="deviceBattery">—</strong>
+              <span class="stat-small">Battery</span>
+            </article>
+            <article class="stat-card">
+              <span class="stat-icon">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 18h2v-4H6v4zm4 0h2v-6h-2v6zm4 0h2v-8h-2v8zm4 0h2v-10h-2v10z" fill="currentColor"/></svg>
+              </span>
+              <strong>Strong</strong>
+              <span class="stat-small">GPS Signal</span>
+            </article>
+          </section>
+
+          <section class="card trip-card">
+            <div>
+              <div class="trip-label-row">
+                <span>Trip Status</span>
+              </div>
+              <span id="tripStatus" class="trip-status">No Active Trip</span>
+            </div>
+            <button class="primary-btn" id="startBtn">Start</button>
+          </section>
+
+          <section class="card danger-banner hidden" id="dangerBanner">
+            <div>
+              <p class="location-title">Danger Zone Active</p>
+              <p class="location-subtitle">High-risk area detected nearby. Trusted contacts have been notified.</p>
+            </div>
+            <button class="ghost-btn" id="resetDangerBtn">Reset</button>
+          </section>
+
+          <section class="nearby-header">
+            <h2>Nearby Landmarks</h2>
+            <button class="text-btn" id="seeAllBtn">See all</button>
+          </section>
+
+          <div id="landmarkList" class="landmark-list"></div>
+
+          <button class="sos-banner" id="emergencySosBtn">SOS EMERGENCY</button>
+
+          <section id="sosModal" class="card sos-modal hidden">
+            <h3 class="location-title">Activate Emergency SOS?</h3>
+            <p class="location-subtitle">This will send an immediate alert to all your trusted contacts with your current location.</p>
+            <div class="form-actions">
+              <button class="danger-btn" id="activateSosBtn">Activate SOS</button>
+              <button class="text-btn" id="cancelSosBtn">Cancel</button>
+            </div>
+          </section>
+        </section>
+
+        <section class="page" id="mapPage">
+          <section class="hero">
+            <p class="hero-label">Map</p>
+            <h1 class="hero-title">Live Area</h1>
+          </section>
+          <section class="card">
+            <div class="location-header">
+              <div>
+                <p class="location-title">Open map view</p>
+                <p class="location-subtitle">Track your surroundings in real time.</p>
+              </div>
+              <button class="ghost-btn">Layers</button>
+            </div>
+            <div id="mapCanvas" class="map-canvas"></div>
+          </section>
+        </section>
+
+        <section class="page" id="tripPage">
+          <section class="hero">
+            <p class="hero-label">Set Destination</p>
+            <h1 class="hero-title">Plan your route</h1>
+          </section>
+          <section class="card">
+            <input id="destinationInput" class="destination-input" type="text" placeholder="Enter address or place name or lat,lng" />
+            <div id="destinationResults" class="destination-results"></div>
+            
+            <div class="notify-section">
+              <label class="field-label">Notify trusted contact
+                <select id="notifyContactSelect" class="notify-select"></select>
+              </label>
+            </div>
+            
+            <div class="trip-actions">
+              <button class="primary-btn" id="setDestinationBtn">Set Destination</button>
+              <button class="text-btn" id="cancelDestinationBtn">Cancel</button>
+            </div>
+            
+            <p class="field-label" style="margin-top: 16px; margin-bottom: 8px;">Quick save places</p>
+            <div class="saved-places"></div>
+          </section>
+          <section class="card">
+            <div class="nearby-header">
+              <h2>Recent destinations</h2>
+            </div>
+            <div class="landmark-list">
+              <article class="landmark-card">
+                <h3 class="landmark-title">City Medical Center</h3>
+                <p class="landmark-meta">1450 Ayala Ave, Makati</p>
+                <p class="landmark-time">Yesterday</p>
+              </article>
+              <article class="landmark-card">
+                <h3 class="landmark-title">Home</h3>
+                <p class="landmark-meta">123 Rizal St, Pasig City</p>
+                <p class="landmark-time">Mon</p>
+              </article>
+              <article class="landmark-card">
+                <h3 class="landmark-title">Metro Mall</h3>
+                <p class="landmark-meta">EDSA Cor Pioneer, Mandaluyong</p>
+                <p class="landmark-time">Sun</p>
+              </article>
+            </div>
+          </section>
+        </section>
+
+        <section class="page" id="contactsPage">
+          <section class="hero">
+            <p class="hero-label">Trusted Contacts</p>
+            <h1 class="hero-title">Emergency contacts</h1>
+          </section>
+          <section class="card location-header">
+            <div>
+              <p class="location-title">Manage contacts</p>
+              <p class="location-subtitle">Drag to reorder and tap actions to call or message.</p>
+            </div>
+            <button class="ghost-btn" id="addContactBtn">Manage</button>
+          </section>
+          <section id="contactForm" class="contact-form card hidden">
+            <h3 id="contactFormTitle" class="location-title"></h3>
+            <label class="field-label">
+              Name
+              <input id="contactName" class="text-input" type="text" placeholder="Contact name" />
+            </label>
+            <label class="field-label">
+              Phone
+              <input id="contactPhone" class="text-input" type="text" placeholder="+63 912 345 6789" />
+            </label>
+            <label class="field-label">
+              Tag
+              <input id="contactTag" class="text-input" type="text" placeholder="Family, Friend" />
+            </label>
+            <div class="form-actions">
+              <button class="primary-btn" id="saveContactBtn">Save</button>
+              <button class="text-btn" id="cancelContactBtn" type="button">Cancel</button>
+            </div>
+          </section>
+          <section id="contactList" class="contact-list"></section>
+        </section>
+
+        <section class="page" id="alertsPage">
+          <section class="hero">
+            <p class="hero-label">Notifications</p>
+            <h1 class="hero-title">Recent alerts</h1>
+          </section>
+          <section id="notificationList" class="notification-list"></section>
+        </section>
+
+        <section class="page" id="profilePage">
+          <section class="hero">
+            <p class="hero-label">Profile</p>
+            <h1 class="hero-title">Your account</h1>
+          </section>
+
+          <section class="card profile-header">
+              <div class="profile-row">
+                <div class="profile-main">
+                  <h2 id="profileDisplayName">Maria Santos</h2>
+                  <p id="profileDisplayEmail" class="location-subtitle"></p>
+                  <p id="profileDisplayPhone" class="location-subtitle"></p>
+                  <div class="profile-meta">
+                    <span class="status-pill" id="profileGps">GPS Active</span>
+                    <span class="status-pill" id="profileContacts">4 Contacts</span>
+                    <span class="status-pill" id="profileSafetyOn">Safety On</span>
+                  </div>
+                </div>
+                <button class="ghost-btn edit-profile-btn" id="editProfileBtn">Edit</button>
+              </div>
+            </section>
+
+          <section class="card device-status-row">
+            <div class="stat-card">
+              <div class="stat-icon">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 7h12v10H6V7zm10 2H8v6h8V9zm1-4H7a1 1 0 0 0-1 1v14a1 1 0 0 0 1 1h10a1 1 0 0 0 1-1V6a1 1 0 0 0-1-1zm-6 2h2v2h-2V7z" fill="currentColor"/></svg>
+              </div>
+              <strong id="profileDeviceBattery">—</strong>
+              <span class="stat-small">Battery</span>
+            </div>
+            <div class="stat-card">
+              <div class="stat-icon">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 18h2v-4H6v4zm4 0h2v-6h-2v6zm4 0h2v-8h-2v8zm4 0h2v-10h-2v10z" fill="currentColor"/></svg>
+              </div>
+              <strong id="deviceGps">Strong</strong>
+              <span class="stat-small">GPS</span>
+            </div>
+            <div class="stat-card">
+              <div class="stat-icon">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3a9 9 0 0 0-9 9h2a7 7 0 0 1 14 0h2a9 9 0 0 0-9-9zm0 6a3 3 0 0 0-3 3h2a1 1 0 0 1 2 0h2a3 3 0 0 0-3-3z" fill="currentColor"/></svg>
+              </div>
+              <strong id="deviceNetwork">4G LTE</strong>
+              <span class="stat-small">Network</span>
+            </div>
+          </section>
+
+          <section id="profileEditor" class="card profile-editor hidden">
+            <h3 class="location-title">Edit profile</h3>
+            <label class="field-label">
+              Name
+              <input id="profileName" class="text-input" type="text" placeholder="Your name" />
+            </label>
+            <label class="field-label">
+              Phone
+              <input id="profilePhone" class="text-input" type="text" placeholder="+63 917 234 5678" />
+            </label>
+            <div class="form-actions">
+              <button class="primary-btn" id="saveProfileBtn">Save profile</button>
+              <button class="text-btn" id="cancelProfileBtn" type="button">Cancel</button>
+            </div>
+          </section>
+
+          <section class="card settings-card">
+            <h4>Dark Mode</h4>
+            <label class="switch-label">
+              <span>Enable dark theme</span>
+              <input id="darkModeToggle" type="checkbox" />
+            </label>
+          </section>
+
+          <section class="card settings-card">
+            <h4>Safety Settings</h4>
+            <label class="switch-label">
+              <span>Auto Danger Zone Alerts</span>
+              <input id="autoDangerToggle" type="checkbox" />
+            </label>
+            <label class="switch-label">
+              <span>Safe Arrival Verification</span>
+              <input id="safeArrivalToggle" type="checkbox" />
+            </label>
+            <label class="switch-label">
+              <span>SOS Activation Hold</span>
+              <input id="sosHoldToggle" type="checkbox" />
+            </label>
+          </section>
+
+          <section class="card settings-card">
+            <h4>Location Settings</h4>
+            <label class="switch-label">
+              <span>Real-Time GPS Tracking</span>
+              <input id="realTimeToggle" type="checkbox" />
+            </label>
+            <label class="switch-label">
+              <span>High Accuracy Mode</span>
+              <input id="highAccuracyToggle" type="checkbox" />
+            </label>
+            <label class="switch-label">
+              <span>Share Location Background</span>
+              <input id="shareBackgroundToggle" type="checkbox" />
+            </label>
+          </section>
+
+          <section class="card settings-card">
+            <h4>Notifications</h4>
+            <label class="switch-label">
+              <span>Push Notifications</span>
+              <input id="pushToggle" type="checkbox" />
+            </label>
+            <label class="switch-label">
+              <span>Vibration Alerts</span>
+              <input id="vibrationToggle" type="checkbox" />
+            </label>
+            <label class="switch-label">
+              <span>Contact Updates</span>
+              <input id="contactUpdatesToggle" type="checkbox" />
+            </label>
+          </section>
+
+          <section class="card">
+            <div class="nearby-header">
+              <h2>SAFETRAK</h2>
+              <div class="stat-small">Version 2.4.1 · GPS Safety Edition</div>
+            </div>
+            <button class="danger-btn" id="signOutBtn">Sign Out</button>
+          </section>
+        </section>
+      </section>
+    </div>
+
+    <section id="demoAlertModal" class="demo-alert-modal hidden">
+      <div class="demo-alert-card" id="demoAlertCard">
+        <div class="demo-alert-badge" id="demoAlertBadge"></div>
+        <div class="demo-alert-icon" id="demoAlertIcon"></div>
+        <h2 class="demo-alert-title" id="demoAlertTitle"></h2>
+        <p class="demo-alert-subtitle" id="demoAlertSubtitle"></p>
+        <div class="demo-alert-info" id="demoAlertInfo"></div>
+        <div class="demo-alert-actions">
+          <button class="danger-btn" type="button" id="demoAlertPrimaryBtn"></button>
+          <button class="ghost-btn" type="button" id="demoAlertSecondaryBtn"></button>
+          <button class="danger-btn small-btn hidden" type="button" id="demoAlertTertiaryBtn"></button>
+        </div>
+        <button class="text-btn" type="button" id="demoAlertCloseBtn">Dismiss</button>
+      </div>
+    </section>
+
+    <nav class="bottom-nav">
+      <button class="nav-btn active" type="button" data-target="homePage">
+        <span class="nav-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M3 10L12 3l9 7v10a1 1 0 0 1-1 1h-6v-6H10v6H4a1 1 0 0 1-1-1V10z" fill="currentColor"/></svg></span>
+        <span class="nav-label">Home</span>
+      </button>
+      <button class="nav-btn" type="button" data-target="mapPage">
+        <span class="nav-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 4l6-2 6 2 6-2v18l-6 2-6-2-6 2V4z" fill="currentColor"/></svg></span>
+        <span class="nav-label">Map</span>
+      </button>
+      <button class="nav-btn" type="button" data-target="tripPage">
+        <span class="nav-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M6 4l12 8-12 8V4z" fill="currentColor"/></svg></span>
+        <span class="nav-label">Trip</span>
+      </button>
+      <button class="nav-btn" type="button" data-target="contactsPage">
+        <span class="nav-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 12a4 4 0 1 0-4-4 4 4 0 0 0 4 4zm0 2a6 6 0 0 0-6 6v1h12v-1a6 6 0 0 0-6-6z" fill="currentColor"/></svg></span>
+        <span class="nav-label">Contacts</span>
+      </button>
+      <button class="nav-btn" type="button" data-target="alertsPage">
+        <span class="nav-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 2a6 6 0 0 0-6 6v4.2L4 15v1h16v-1l-2-2.8V8a6 6 0 0 0-6-6zm0 20a2.5 2.5 0 0 0 2.45-2h-4.9A2.5 2.5 0 0 0 12 22z" fill="currentColor"/></svg></span>
+        <span class="nav-label">Alerts</span>
+        <span class="nav-badge hidden" id="alertsBadge">0</span>
+      </button>
+      <button class="nav-btn" type="button" data-target="profilePage">
+        <span class="nav-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 12a4 4 0 1 0-4-4 4 4 0 0 0 4 4zm0 2c-4.2 0-8 2.2-8 5v1h16v-1c0-2.8-3.8-5-8-5z" fill="currentColor"/></svg></span>
+        <span class="nav-label">Profile</span>
+      </button>
+    </nav>
+
+    <div id="toast" class="toast hidden"></div>
+    <script src="https://unpkg.com/leaflet/dist/leaflet.js"></script>
+    <script src="script.js"></script>
+  </body>
+</html>
